@@ -130,6 +130,7 @@ baseline_params = {
 print("\n正在运行 5 折交叉验证基准模型计算各特征分裂增益 (Gain Importance)...")
 # 正在运行 5 折交叉验证基准模型计算各特征分裂增益 (Gain Importance)...
 feature_importance = np.zeros(X.shape[1])
+baseline_fold_trees = []
 for fold, (train_idx, valid_idx) in enumerate(skf.split(X, y), 1):
     X_tr, y_tr = X.iloc[train_idx], y.iloc[train_idx]
     X_va, y_va = X.iloc[valid_idx], y.iloc[valid_idx]
@@ -140,7 +141,17 @@ for fold, (train_idx, valid_idx) in enumerate(skf.split(X, y), 1):
         eval_set=[(X_va, y_va)],
         callbacks=[lgb.early_stopping(stopping_rounds=50, verbose=False)]
     )
+    n_trees = clf.booster_.num_trees()
+    baseline_fold_trees.append(n_trees)
+    print(f"  [初筛基准] Fold {fold} | 最佳迭代树数: {n_trees}")
     feature_importance += clf.feature_importances_ / skf.n_splits
+print(f"  [初筛基准] 5 折累计树数: {sum(baseline_fold_trees)} 棵 | 平均每折: {np.mean(baseline_fold_trees):.1f} 棵")
+#   [初筛基准] Fold 1 | 最佳迭代树数: 452
+#   [初筛基准] Fold 2 | 最佳迭代树数: 538
+#   [初筛基准] Fold 3 | 最佳迭代树数: 504
+#   [初筛基准] Fold 4 | 最佳迭代树数: 628
+#   [初筛基准] Fold 5 | 最佳迭代树数: 580
+#   [初筛基准] 5 折累计树数: 2702 棵 | 平均每折: 540.4 棵
 
 importance_df = pd.DataFrame({
     'feature': candidate_feature_cols,
@@ -279,6 +290,7 @@ X_test_final = test[selected_feature_cols].copy()
 oof_preds = np.zeros(len(train))
 valid_preds = np.zeros(len(valid))
 test_preds = np.zeros(len(test))
+fold_trees = []
 
 def calc_ks(y_true, y_prob):
     """计算 KS (Kolmogorov-Smirnov) 统计量"""
@@ -303,14 +315,18 @@ for fold, (train_idx, valid_idx) in enumerate(skf.split(X_final, y), 1):
     valid_preds += clf.predict_proba(X_valid_final)[:, 1] / skf.n_splits
     test_preds += clf.predict_proba(X_test_final)[:, 1] / skf.n_splits
 
+    n_trees = clf.booster_.num_trees()
+    fold_trees.append(n_trees)
     fold_auc = roc_auc_score(y_va, val_pred)
     fold_ks = calc_ks(y_va, val_pred)
-    print(f"  Fold {fold} | AUC: {fold_auc:.5f} | KS: {fold_ks:.5f}")
-#   Fold 1 | AUC: 0.76890 | KS: 0.40158
-#   Fold 2 | AUC: 0.76731 | KS: 0.39645
-#   Fold 3 | AUC: 0.76445 | KS: 0.39805
-#   Fold 4 | AUC: 0.76618 | KS: 0.40295
-#   Fold 5 | AUC: 0.77104 | KS: 0.40556
+    print(f"  Fold {fold} | AUC: {fold_auc:.5f} | KS: {fold_ks:.5f} | 树数: {n_trees}")
+print(f"  ✓ 最终 5 折集成模型总树数: {sum(fold_trees)} 棵 (平均每折: {np.mean(fold_trees):.1f} 棵, 各折: {fold_trees})")
+#   Fold 1 | AUC: 0.76890 | KS: 0.40158 | 树数: 645
+#   Fold 2 | AUC: 0.76731 | KS: 0.39645 | 树数: 470
+#   Fold 3 | AUC: 0.76445 | KS: 0.39805 | 树数: 458
+#   Fold 4 | AUC: 0.76618 | KS: 0.40295 | 树数: 619
+#   Fold 5 | AUC: 0.77104 | KS: 0.40556 | 树数: 716
+#   ✓ 最终 5 折集成模型总树数: 2908 棵 (平均每折: 581.6 棵, 各折: [645, 470, 458, 619, 716])
 
 # (1) 训练集 5 折 OOF 评估
 cv_auc = roc_auc_score(y, oof_preds)
@@ -337,14 +353,15 @@ eval_summary_df.to_csv(MODEL_OUTPUT_PATH / 'lgb_eval_summary.csv', index=False)
 
 print("\n" + "=" * 70)
 print("✓ [LightGBM 建模与评估完成 - 汇总账本]")
-print(eval_summary_df.to_string(index=False))
+with pd.option_context('display.unicode.east_asian_width', True):
+    print(eval_summary_df.to_string(index=False))
 print("=" * 70)
 # ======================================================================
 # ✓ [LightGBM 建模与评估完成 - 汇总账本]
-#                    数据集    样本量    AUC     KS  跨客群预测概率 PSI
-# 训练集 (Train 5-Fold OOF) 246008 0.7676 0.3991 基准 (0.00000)
-#            验证集 (Valid)  61503 0.7658 0.3982            -
-#             测试集 (Test)  48744      -      -      0.00141
+#                    数据集  样本量    AUC     KS     跨客群预测概率 PSI
+# 训练集 (Train 5-Fold OOF)  246008 0.7676 0.3991    基准 (0.00000)
+#            验证集 (Valid)   61503 0.7658 0.3982    -
+#             测试集 (Test)   48744      -      -    0.00141
 # ======================================================================
 
 del train, valid, test, X_final, X_valid_final, X_test_final
