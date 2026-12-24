@@ -163,7 +163,7 @@ Across Scorecard IV and LightGBM split gain, the strongest risk predictors fall 
 ## 6. Project structure
 
 ```
-home-credit-default-risk/
+credit-risk-scorecard-lgbm/
 ├── baseline/                               # Modular modeling pipeline scripts
 │   ├── 00_stratified_split.py              # 1. 80/20 stratified split & isolation
 │   ├── 01_eda.py                           # 2. EDA & raw feature profiling
@@ -231,8 +231,8 @@ This project uses [uv](https://github.com/astral-sh/uv) with Python 3.12. All de
 #### 2. Clone and sync environment
 
 ```bash
-git clone https://github.com/gorgeous211/home-credit-default-risk.git
-cd home-credit-default-risk
+git clone https://github.com/gorgeous211/credit-risk-scorecard-lgbm.git
+cd credit-risk-scorecard-lgbm
 
 uv sync
 ```
@@ -244,7 +244,7 @@ uv sync
 
 ### 7.2 Data preparation
 
-1. Download the dataset from Kaggle: [Home Credit Default Risk Data](https://www.kaggle.com/competitions/home-credit-default-risk/data)
+1. Download the dataset from Kaggle: [Home Credit Default Risk Data](https://www.kaggle.com/competitions/credit-risk-scorecard-lgbm/data)
 2. Extract `application_train.csv`, `application_test.csv`, and `HomeCredit_columns_description.csv` into `data/raw/`.
 
 ### 7.3 Run the pipeline
