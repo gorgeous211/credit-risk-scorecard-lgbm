@@ -7,7 +7,6 @@ paper/
 # 数据集文件 (Datasets - 大文件不入库)
 # ==========================================
 /data/raw/*
-!/data/raw/HomeCredit_columns_description.csv
 /data/interim/
 /data/processed/
 
