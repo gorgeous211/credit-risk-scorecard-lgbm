@@ -179,7 +179,7 @@ flowchart TD
 ## 6. 项目文件组织结构
 
 ```
-home-credit-default-risk/
+credit-risk-scorecard-lgbm/
 ├── baseline/                               # 核心流水线脚本
 │   ├── 00_stratified_split.py              # 1. 样本 8:2 分层抽样与物理隔离
 │   ├── 01_eda.py                           # 2. 探索性数据分析与特征体检表构建
@@ -259,8 +259,8 @@ home-credit-default-risk/
 
 ```bash
 # 克隆代码仓库
-git clone https://github.com/gorgeous211/home-credit-default-risk.git
-cd home-credit-default-risk
+git clone https://github.com/gorgeous211/credit-risk-scorecard-lgbm.git
+cd credit-risk-scorecard-lgbm
 
 # 同步环境并安装依赖
 uv sync
@@ -277,7 +277,7 @@ uv sync
 
 ### 7.2 数据准备
 
-1. 从 Kaggle 下载赛题数据：[Home Credit Default Risk Data](https://www.kaggle.com/competitions/home-credit-default-risk/data)
+1. 从 Kaggle 下载赛题数据：[Home Credit Default Risk Data](https://www.kaggle.com/competitions/credit-risk-scorecard-lgbm/data)
 2. 解压后将 CSV 文件放置在 `data/raw/` 目录（包含 `application_train.csv`、`application_test.csv` 与 `HomeCredit_columns_description.csv`）。
 
 ---
