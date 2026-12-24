@@ -279,3 +279,8 @@ uv run python baseline/05_lightgbm_modeling.py
 - [Toad](https://github.com/amphibian-dev/toad): Stepwise selection and PSI calculation
 - [LightGBM](https://github.com/microsoft/LightGBM): Gradient boosting framework
 - [Optuna](https://optuna.org/): Hyperparameter optimization
+
+## 9. License
+
+This repository's source code is released under the [MIT License](LICENSE). Third-party data from the Kaggle [Home Credit Default Risk](https://www.kaggle.com/competitions/home-credit-default-risk) competition (including raw datasets and official field descriptions) is not distributed in this repository and is not covered by the MIT License; its rights and usage terms remain with the respective copyright holders and Kaggle.
+
