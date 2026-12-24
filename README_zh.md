@@ -316,3 +316,10 @@ uv run python baseline/05_lightgbm_modeling.py
 - **特征工程工具**：[Toad: Industrial Credit Risk Scorecard Development](https://github.com/amphibian-dev/toad)
 - **梯度提升决策树**：[LightGBM](https://github.com/microsoft/LightGBM)
 - **超参数优化框架**：[Optuna](https://optuna.org/)
+
+---
+
+## 9. 开源协议与数据声明
+
+本仓库的源代码采用 [MIT 许可证](LICENSE) 开源。Kaggle [Home Credit Default Risk](https://www.kaggle.com/competitions/home-credit-default-risk) 赛题的第三方数据（包括原始数据集及官方字段说明）不包含在本仓库中，也不适用本仓库的 MIT 许可证；其版权与使用条款归原权利方及 Kaggle 平台所有。
+
